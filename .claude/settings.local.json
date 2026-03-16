@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install:*)",
+      "Bash(python main.py:*)",
+      "Bash(python validate.py:*)",
+      "Bash(pip uninstall:*)",
+      "Bash(python:*)",
+      "Bash(awk:*)",
+      "Bash(dir:*)",
+      "Bash(rm:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

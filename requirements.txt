@@ -1,0 +1,25 @@
+# Tidal Image Stitcher Dependencies
+
+# Core dependencies
+numpy>=1.21.0,<2.0.0
+opencv-python>=4.5.0,<4.10.0
+opencv-contrib-python>=4.5.0,<4.10.0
+
+# Deep learning framework
+torch>=1.9.0
+torchvision>=0.10.0
+
+# LoFTR feature matching
+kornia>=0.6.0
+kornia-rs>=0.0.1
+
+# Image processing
+Pillow>=8.0.0
+
+# Image quality metrics
+scikit-image>=0.18.0
+
+# Optional: development dependencies
+# pytest>=6.0.0
+# black>=21.0
+# flake8>=3.9.0
