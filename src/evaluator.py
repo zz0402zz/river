@@ -5,17 +5,14 @@
 
 import cv2
 import numpy as np
-from typing import Dict, Tuple, Optional
+from typing import Dict, Optional
 from skimage.metrics import structural_similarity as ssim
 from skimage.metrics import peak_signal_noise_ratio as psnr
+from .image_io import save_image
 
 
 class StitchingEvaluator:
     """拼接质量评估器"""
-
-    def __init__(self):
-        """初始化评估器"""
-        pass
 
     def calculate_psnr(self, img1: np.ndarray, img2: np.ndarray) -> float:
         """
@@ -99,7 +96,7 @@ class StitchingEvaluator:
         overlap_ratio: float = 0.3
     ) -> Dict[str, float]:
         """
-        评估重叠区域的一致性
+        仅用于水平切片的辅助评估；不代表实际配准后的重叠区质量。
 
         Args:
             img1: 第一张图像
@@ -195,7 +192,9 @@ class StitchingEvaluator:
         self,
         stitched: np.ndarray,
         ground_truth: np.ndarray,
-        output_path: str
+        output_path: str,
+        *,
+        timestamp: bool = False
     ):
         """
         创建对比可视化图
@@ -238,8 +237,7 @@ class StitchingEvaluator:
         cv2.putText(comparison, 'Heatmap', (10, 3*h_s + 30),
                    font, 1, (0, 255, 0), 2)
 
-        cv2.imwrite(output_path, comparison)
-        print(f"\n对比可视化已保存到: {output_path}")
+        return save_image(comparison, output_path, timestamp=timestamp)
 
     def evaluate_stitching_quality(
         self,

@@ -3,7 +3,6 @@
 # Core dependencies
 numpy>=1.21.0,<2.0.0
 opencv-python>=4.5.0,<4.10.0
-opencv-contrib-python>=4.5.0,<4.10.0
 
 # Deep learning framework
 torch>=1.9.0

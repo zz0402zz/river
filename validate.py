@@ -7,24 +7,10 @@ import sys
 import os
 import argparse
 import cv2
-from datetime import datetime
-from pathlib import Path
 
 from src.stitcher import TidalStitcher, resolve_stitcher_config
 from src.evaluator import create_evaluator
-
-
-def load_images(paths):
-    """读取待拼接图像，跳过损坏文件。"""
-    images = []
-    for path in paths:
-        img = cv2.imread(path)
-        if img is None:
-            print(f"警告: 无法读取 {path}")
-            continue
-        images.append(img)
-        print(f"  - {path}: {img.shape[1]}x{img.shape[0]}")
-    return images
+from src.image_io import load_images, save_image
 
 
 def main():
@@ -150,15 +136,7 @@ def main():
             print("错误: 拼接失败")
             return 1
 
-        # 保存拼接结果（添加时间戳）
-        output_path = Path(args.output)
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        new_filename = f"{output_path.stem}_{timestamp}{output_path.suffix}"
-        final_output = output_path.parent / new_filename
-        
-        os.makedirs(final_output.parent, exist_ok=True)
-        cv2.imwrite(str(final_output), stitched)
-        print(f"\n✓ 拼接结果已保存: {final_output}")
+        save_image(stitched, args.output)
 
     # 创建评估器
     evaluator = create_evaluator()
@@ -170,14 +148,9 @@ def main():
     quality_metrics = evaluator.evaluate_stitching_quality(stitched)
     metrics.update(quality_metrics)
 
-    # 创建对比可视化（也添加时间戳）
-    comparison_path = Path(args.comparison)
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    comparison_filename = f"{comparison_path.stem}_{timestamp}{comparison_path.suffix}"
-    final_comparison = comparison_path.parent / comparison_filename
-    
-    os.makedirs(final_comparison.parent, exist_ok=True)
-    evaluator.create_comparison_visualization(stitched, original, str(final_comparison))
+    evaluator.create_comparison_visualization(
+        stitched, original, args.comparison, timestamp=True
+    )
 
     # 保存评估指标
     if args.save_metrics:
@@ -195,4 +168,8 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError) as exc:
+        print(f"错误: {exc}", file=sys.stderr)
+        sys.exit(1)

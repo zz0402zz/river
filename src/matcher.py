@@ -5,13 +5,13 @@
 
 import cv2
 import numpy as np
-import torch
 from typing import Tuple
 import warnings
 
 
 def check_gpu_availability(verbose=True):
     """检查GPU可用性"""
+    import torch
     if not verbose:
         return torch.cuda.is_available()
     
@@ -31,6 +31,8 @@ class LoFTRMatcher(FeatureMatcher):
     """基于LoFTR的深度学习特征匹配器"""
 
     def __init__(self, model_type='outdoor', device='auto', verbose=True, max_image_size=1024):
+        import torch
+
         super().__init__()
         self.max_image_size = max_image_size
         
@@ -52,18 +54,11 @@ class LoFTRMatcher(FeatureMatcher):
             self.use_loftr = False
             self.fallback_matcher = AKAZEMatcher()
 
-    def _resize_if_needed(self, img: np.ndarray) -> Tuple[np.ndarray, float]:
-        """缩放大图像"""
-        h, w = img.shape[:2]
-        if max(h, w) <= self.max_image_size:
-            return img, 1.0
-        scale = self.max_image_size / max(h, w)
-        new_size = (max(8, int(w * scale)), max(8, int(h * scale)))
-        return cv2.resize(img, new_size, interpolation=cv2.INTER_AREA), new_size[0] / w
-
     def match(self, img1: np.ndarray, img2: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         if not self.use_loftr:
             return self.fallback_matcher.match(img1, img2)
+
+        import torch
 
         # 统一缩放
         max_dim = max(img1.shape[:2] + img2.shape[:2])

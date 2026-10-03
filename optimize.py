@@ -12,6 +12,7 @@ from itertools import product
 
 from src.stitcher import TidalStitcher
 from src.evaluator import create_evaluator
+from src.image_io import load_images, save_image
 
 
 def optimize_parameters(
@@ -82,7 +83,7 @@ def optimize_parameters(
 
             # 保存结果
             result_path = os.path.join(output_dir, f'result_{idx:03d}_score_{score:.4f}.jpg')
-            cv2.imwrite(result_path, result)
+            save_image(result, result_path, timestamp=False)
 
             # 记录结果
             result_info = {
@@ -210,14 +211,7 @@ def main():
 
     # 读取切割图像
     print(f"\n读取切割图像...")
-    images = []
-    for path in args.images:
-        img = cv2.imread(path)
-        if img is None:
-            print(f"警告: 无法读取 {path}")
-            continue
-        images.append(img)
-        print(f"  - {path}")
+    images = load_images(args.images)
 
     if len(images) < 2:
         print("错误: 需要至少2张图像")
